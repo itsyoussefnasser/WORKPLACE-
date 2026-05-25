@@ -1,0 +1,77 @@
+// ============================================================
+// SALLA PERFORMANCE HUB — DAX MEASURES REPOSITORY
+// Operations Research & Performance Analytics Suite Q1 2026
+// ============================================================
+
+
+// ── SECTION 1: EXECUTIVE SUMMARY LOGIC ──────────────────────
+
+// 1. Global Service Level Engine
+Service Level =
+DIVIDE(
+    SUM('Fact_Call_Log'[Calls_Handled_Within_Threshold]),
+    SUM('Fact_Call_Log'[Calls_Offered]),
+    0
+)
+
+// 2. Fixed Quality Control Target
+Target Service Level = 0.90
+
+// 3. Dynamic Micro-Tenant Variance Engine (Project vs. Corporate Delta)
+Project vs Company Gap =
+[Service Level] - CALCULATE([Service Level], ALL('Dim_Project'))
+
+// 4. Global Volume Baseline Aggregate
+Total Offered = SUM('Fact_Call_Log'[Calls_Offered])
+
+
+// ── SECTION 2: OPERATIONAL DIAGNOSTIC EQUATIONS ─────────────
+
+// 5. Customer Friction Abandonment Metric
+Abandon Rate =
+DIVIDE(
+    SUM('Fact_Call_Log'[Calls_Abandoned]),
+    SUM('Fact_Call_Log'[Calls_Offered]),
+    0
+)
+
+// 6. Friction Boundary Threshold Ceiling
+Target Abandon Rate = 0.05
+
+// 7. Response Velocity Tracking (in seconds)
+ASA Measure = AVERAGE('Fact_Call_Log'[Speed_of_Answer_Seconds])
+
+// 8. Response Time Target Cap
+Target ASA = 20.0
+
+
+// ── SECTION 3: CONTEXTUAL UI/UX DYNAMIC INDICATORS ──────────
+
+// 9. Dynamic SLA Visual Trend Indicator Arrow
+SL Arrow = IF([Service Level] >= [Target Service Level], "▲", "▼")
+
+// 10. Automated Status String for Wait-Time Performance
+ASA Status = IF([ASA Measure] <= [Target ASA], "✅ Good", "⚠️ High")
+
+// 11. Directional Variance — Inverted Logic (Low is Good)
+ASA Variance % =
+DIVIDE(
+    [Target ASA] - [ASA Measure],
+    [Target ASA],
+    0
+)
+
+// 12. Normalized Abandonment Optimization Ratio Delta
+Abandon Rate Variance % =
+DIVIDE(
+    [Target Abandon Rate] - [Abandon Rate],
+    [Target Abandon Rate],
+    0
+)
+
+
+// ── NOTES ────────────────────────────────────────────────────
+// ASA Measure and Abandon Rate use "Low is Good" directional logic.
+// In Power BI Card (New): Format Pane → Trend Axis → Direction = "Low is Good"
+// Good color: #004D56 (Corporate Teal)
+// Alert color: #B91C1C (Alert Crimson)
